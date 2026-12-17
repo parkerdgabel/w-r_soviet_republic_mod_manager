@@ -56,6 +56,16 @@ jobs:
         run: dotnet publish src/Wrsr.ModManager.App --configuration Release --runtime win-x64 --output artifacts/WrsrModManager-win-x64
       - name: Publish wrmm (win-x64)
         run: dotnet publish src/Wrsr.ModManager.Cli --configuration Release --runtime win-x64 --self-contained -p:PublishSingleFile=true --output artifacts/wrmm-win-x64
+      # Start the published app for real: first-run page, then every page with a game selected.
+      - name: Launch the app (smoke test)
+        shell: powershell
+        run: ./eng/smoke-app.ps1 -AppDir artifacts/WrsrModManager-win-x64 -Wrmm artifacts/wrmm-win-x64/wrmm.exe -Output artifacts/smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots-win-x64
+          path: artifacts/smoke
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: WrsrModManager-win-x64
