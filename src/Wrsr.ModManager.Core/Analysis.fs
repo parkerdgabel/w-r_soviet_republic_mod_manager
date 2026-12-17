@@ -141,7 +141,7 @@ module Analysis =
             )
 
         // The same item present twice is loaded twice and produces "missing workshop objects" warnings.
-        for (id, copies) in mods |> Array.filter (fun m -> m.Enabled) |> Array.groupBy (fun m -> m.Id) do
+        for (id, copies) in mods |> Array.filter (fun m -> m.Enabled && m.Id <> 0UL) |> Array.groupBy (fun m -> m.Id) do
             if copies.Length > 1 then
                 issues.Add(
                     issue

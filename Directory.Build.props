@@ -21,4 +21,11 @@
     <OutputType>Exe</OutputType>
     <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
   </PropertyGroup>
+
+  <!-- Helpers shared by the test projects. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.TestSupport'))">
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
+  </PropertyGroup>
 </Project>

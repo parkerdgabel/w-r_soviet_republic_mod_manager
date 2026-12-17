@@ -298,30 +298,9 @@ type SearchIndex(documents: seq<SearchDoc>) =
         let extra = ordered |> Array.skip head.Length |> Array.filter (fun (value, _, _) -> selected value)
         Array.append head extra
 
-    /// An index over no mods.
-    static member Empty = SearchIndex(Seq.empty)
-
-    /// Number of mods in the index.
-    member _.Count = docs.Length
-
-    /// The indexed mods.
-    member _.Documents: IReadOnlyList<SearchDoc> = docs
-
-    member internal _.Vocabulary = vocabulary
-    member internal _.DocumentFrequency = documentFrequency
-    member internal _.SurfaceForms = surfaceForms
-    member internal _.PrefixMatches(token: string, limit: int) = prefixMatches token limit
-
-    /// Looks a mod up by id.
-    member _.TryFind(id: uint64, [<Runtime.InteropServices.Out>] doc: byref<SearchDoc>) : bool =
-        match docs |> Array.tryFind (fun d -> d.Id = id) with
-        | Some d ->
-            doc <- d
-            true
-        | None -> false
-
-    /// Runs a query and returns one page of results together with facet counts.
-    member _.Search(query: SearchQuery, offset: int, limit: int) : SearchResults =
+    /// Runs a query. With <c>keepOrder</c> the text terms and sorting are ignored and documents
+    /// keep the order they were indexed in - used for results already ranked by Steam.
+    let run (query: SearchQuery) (offset: int) (limit: int) (keepOrder: bool) : SearchResults =
         let watch = Stopwatch.StartNew()
         let highlight = HashSet<string>(StringComparer.Ordinal)
         let corrections = ResizeArray<QueryTerm * string>()
@@ -331,7 +310,13 @@ type SearchIndex(documents: seq<SearchDoc>) =
         let excluded = HashSet<int>()
         let mutable hasText = false
 
-        for term in query.Terms do
+        if keepOrder then
+            for term in query.Terms do
+                if not term.Negated then
+                    term.Tokens |> Array.iter (highlight.Add >> ignore)
+
+        // Exclusions still apply to pre-ranked results; only positive matching is left to the remote service.
+        for term in (if keepOrder then query.Terms |> Array.filter (fun t -> t.Negated) else query.Terms) do
             let fields = allowedFields term.Field
 
             let matched =
@@ -448,7 +433,7 @@ type SearchIndex(documents: seq<SearchDoc>) =
                 | c -> c
             | c -> c
 
-        let sorted = Array.sortWith comparison hits
+        let sorted = if keepOrder then hits else Array.sortWith comparison hits
         let offset = max 0 offset
         let page = sorted |> Array.skip (min offset sorted.Length) |> Array.truncate (max 0 limit)
 
@@ -610,6 +595,36 @@ type SearchIndex(documents: seq<SearchDoc>) =
           HighlightTerms = Array.ofSeq highlight
           CorrectedQuery = corrected
           ElapsedMilliseconds = watch.Elapsed.TotalMilliseconds }
+
+    /// An index over no mods.
+    static member Empty = SearchIndex(Seq.empty)
+
+    /// Number of mods in the index.
+    member _.Count = docs.Length
+
+    /// The indexed mods.
+    member _.Documents: IReadOnlyList<SearchDoc> = docs
+
+    member internal _.Vocabulary = vocabulary
+    member internal _.DocumentFrequency = documentFrequency
+    member internal _.SurfaceForms = surfaceForms
+    member internal _.PrefixMatches(token: string, limit: int) = prefixMatches token limit
+
+    /// Looks a mod up by id.
+    member _.TryFind(id: uint64, [<Runtime.InteropServices.Out>] doc: byref<SearchDoc>) : bool =
+        match docs |> Array.tryFind (fun d -> d.Id = id) with
+        | Some d ->
+            doc <- d
+            true
+        | None -> false
+
+    /// Runs a query and returns one page of results together with facet counts.
+    member _.Search(query: SearchQuery, offset: int, limit: int) : SearchResults = run query offset limit false
+
+    /// Applies only the query's filters, keeping the documents in the order they were indexed.
+    /// Use this for a page of results that an external service (the Steam Workshop) has already
+    /// matched and ranked: its order is preserved while filters, facets and highlighting still work.
+    member _.FilterInOrder(query: SearchQuery) : SearchResults = run query 0 Int32.MaxValue true
 
     /// Parses and runs a query in one step.
     member this.Search(raw: string, now: DateTimeOffset, offset: int, limit: int) : SearchResults =
