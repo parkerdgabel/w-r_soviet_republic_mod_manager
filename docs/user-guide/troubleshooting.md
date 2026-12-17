@@ -205,4 +205,5 @@ So you know how much to trust what:
 | SteamCMD anonymous download of a real mod | Run for real on Linux |
 | `wrmm` end to end | Run against a simulated GOG-style game folder |
 | The desktop app | Its logic is tested automatically, and every build is started for real on Windows: the first-run page must appear and every page must open. **Nobody has used it by hand yet**, so clicking through real work (installing, profiles, dialogs) is untested in the app itself |
+| The installer and the downloads, x64 and Arm | Checked automatically on every release build, on both kinds of Windows machine: the installer installs, the installed app starts and opens every page, and uninstalling removes it and puts `PATH` back exactly. The Linux `wrmm` downloads are unpacked and run. **Nobody has installed it by hand yet** |
 | The game loading linked folders; owner-id rules; cross-store saves | **Not tested – needs the game.** Settings exist for each case |
