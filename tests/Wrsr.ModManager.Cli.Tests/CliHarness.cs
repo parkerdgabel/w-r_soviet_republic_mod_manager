@@ -47,6 +47,10 @@ public sealed class CliHarness : IDisposable
             ColorSystem = ColorSystemSupport.NoColors,
             Interactive = InteractionSupport.No,
             Out = new AnsiConsoleOutput(output),
+
+            // Without this, Spectre.Console notices a CI system (GITHUB_ACTIONS and the like) and
+            // switches colour codes back on, so the same test would see different text there.
+            Enrichment = new ProfileEnrichment { UseDefaultEnrichers = false },
         });
         console.Profile.Width = 220;
 

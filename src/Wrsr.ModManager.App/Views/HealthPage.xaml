@@ -19,7 +19,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel>
                 <TextBlock Style="{StaticResource PageTitleStyle}" Text="Health" />
-                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Checks for mods installed twice, missing requirements, skins without their target, clashing object names, damaged files and saves that need mods you do not have." />
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Checks for mods installed twice, required mods that are missing or switched off, outdated mods, damaged mod folders, mods that contain program code, and saves that need mods you do not have." />
             </StackPanel>
             <Button
                 Grid.Column="1"
