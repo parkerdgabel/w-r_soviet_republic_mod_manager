@@ -89,6 +89,7 @@ Install 'addtopath' (Join-Path $Output 'install-1.log')
 Check (Test-Path (Join-Path $appDir 'WrsrModManager.exe')) 'the app is installed'
 Check (Test-Path (Join-Path $appDir 'wrmm.exe')) 'wrmm is installed'
 Check (Test-Path (Join-Path $appDir 'LICENSE.txt')) 'the licence is installed'
+Check (Test-Path (Join-Path $appDir 'LICENSE-EXCEPTION.md')) 'the additional permission is installed'
 Check (Test-Path $shortcut) 'the Start menu shortcut exists'
 Check (Test-Path $uninstallKey) 'the uninstall entry exists'
 if (Test-Path $uninstallKey) {

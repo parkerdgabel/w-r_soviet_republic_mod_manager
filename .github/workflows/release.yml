@@ -158,6 +158,7 @@ jobs:
           wrmm="$work/wrmm-$VERSION-$RUNTIME/wrmm"
           test -x "$wrmm"
           test -f "$work/wrmm-$VERSION-$RUNTIME/LICENSE"
+          test -f "$work/wrmm-$VERSION-$RUNTIME/LICENSE-EXCEPTION.md"
           export WRMM_HOME="$work/data"
           reported="$("$wrmm" --version)"
           case "$reported" in
