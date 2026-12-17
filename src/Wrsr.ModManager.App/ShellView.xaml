@@ -16,12 +16,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Title bar: app name, the search box that works on every page, saved searches. -->
+        <!-- Title bar: app name, the search box that works on every page, saved searches.
+             On first run there is nothing to search or navigate yet, so both are hidden. -->
         <TitleBar
             x:Name="AppTitleBar"
             Title="WRSR Mod Manager"
             Subtitle="{x:Bind ViewModel.GameSummary, Mode=OneWay}"
-            IsPaneToggleButtonVisible="True"
+            IsPaneToggleButtonVisible="{x:Bind local:Ui.Not(ViewModel.NeedsFirstRun), Mode=OneWay}"
             PaneToggleRequested="OnPaneToggleRequested">
             <TitleBar.IconSource>
                 <FontIconSource Glyph="&#xE7FC;" />
@@ -31,7 +32,7 @@
                 MinWidth="320"
                 MaxWidth="640"
                 ColumnSpacing="4"
-                IsHitTestVisible="{x:Bind local:Ui.Not(ViewModel.NeedsFirstRun), Mode=OneWay}">
+                Visibility="{x:Bind local:Ui.CollapsedIf(ViewModel.NeedsFirstRun), Mode=OneWay}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />

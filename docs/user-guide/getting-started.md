@@ -13,15 +13,60 @@ the game, or to download one of the few mods that refuse anonymous downloads
 
 ## Install
 
-There is no installer.
+Get the files from the project's
+[Releases page](https://github.com/parkerdgabel/w-r_soviet_republic_mod_manager/releases). Use the
+`x64` files on ordinary PCs and the `arm64` files on Arm PCs.
 
-- **Desktop app:** unzip `WrsrModManager-win-x64` anywhere (not inside the game folder) and run
-  `WrsrModManager.exe`.
-- **Command line:** put the single `wrmm` file somewhere on your `PATH`. On Linux, make it
-  executable: `chmod +x wrmm`.
+### Desktop app with the installer
 
-To remove the manager, disable your mods (or apply an empty profile), delete the program folder,
-and delete the [data folder](#where-your-data-is-kept).
+Run `WrsrModManager-<version>-win-x64-setup.exe`.
+
+- It installs for your user account only, into `%LOCALAPPDATA%\Programs\WRSR Mod Manager`, and
+  does not ask for administrator rights.
+- You get a Start menu entry and, if you tick it, a desktop shortcut.
+- Tick **Add the wrmm command-line tool to my PATH** if you want to type `wrmm` in any terminal
+  (open a new terminal afterwards).
+
+### Desktop app without installing
+
+Unzip `WrsrModManager-<version>-win-x64.zip` anywhere – but not inside the game folder – and run
+`WrsrModManager.exe`. Keep the folder together; the exe needs the files next to it. `wrmm.exe`
+is in the same folder.
+
+### Command line only
+
+- **Windows:** unzip `wrmm-<version>-win-x64.zip` and put `wrmm.exe` in a folder on your `PATH`.
+- **Linux:** `tar -xzf wrmm-<version>-linux-x64.tar.gz`, then move `wrmm` somewhere on your `PATH`
+  (for example `~/.local/bin`). It is one self-contained file.
+
+### The Windows warning
+
+The downloads are not code-signed yet. The first time you run the installer or the app, Windows
+SmartScreen may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+
+To be sure a download is the file the project published, compare its SHA-256 with
+`SHA256SUMS.txt` from the same release:
+
+```console
+PS> Get-FileHash .\WrsrModManager-0.1.0-win-x64-setup.exe      # Windows
+$ sha256sum -c SHA256SUMS.txt --ignore-missing                  # Linux
+```
+
+### Update
+
+Install the new version over the old one (run the new installer, or replace the unzipped folder).
+Your mods, profiles and settings are in the separate [data folder](#where-your-data-is-kept) and
+are kept. Close the app first.
+
+### Uninstall
+
+- **Installer:** Windows **Settings → Apps → Installed apps → WRSR Mod Manager → Uninstall**.
+- **Zip:** delete the folder.
+
+Either way your [data folder](#where-your-data-is-kept) stays, so your mods and profiles are
+still there if you install again. Mods that are enabled in the game keep working, because they
+link into that folder. To remove everything, first disable all mods
+(`wrmm disable --all`, or switch them off in the Library), then delete the data folder too.
 
 ## First run
 

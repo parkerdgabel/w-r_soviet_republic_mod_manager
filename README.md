@@ -26,22 +26,36 @@ It comes in two forms that share one engine and one data folder:
 
 > **Status: first version, not yet proven on a real installation.** The engine and the
 > command-line tool are covered by automated tests on Linux and Windows and were exercised against
-> the live Steam Workshop. The desktop app is compiled and its logic tested by CI, but nobody has
-> run it by hand yet. How the game reacts to linked mod folders and to owner ids could not be
-> checked without the game, so both are settings you can change. See
+> the live Steam Workshop. Every build of the desktop app is started for real in CI (first-run
+> page, then every page), but nobody has used it by hand yet. How the game reacts to linked mod
+> folders and to owner ids could not be checked without the game, so both are settings you can
+> change. See
 > [what has and has not been tested](docs/user-guide/troubleshooting.md#what-has-and-has-not-been-tested).
 > Reports are welcome.
 
 ## Get it
 
-Each CI run on GitHub publishes ready-to-run builds as artifacts (Actions → the latest run on
-`main` → Artifacts):
+Downloads are on the [Releases page](https://github.com/parkerdgabel/w-r_soviet_republic_mod_manager/releases).
+Pick one:
 
-- `WrsrModManager-win-x64` – the desktop app. Unzip anywhere and run `WrsrModManager.exe`. No
-  installer and no separate runtime needed.
-- `wrmm-win-x64`, `wrmm-linux-x64` – the command-line tool as a single file.
+| You want | Download | Then |
+|---|---|---|
+| The desktop app, installed | `WrsrModManager-<version>-win-x64-setup.exe` | Run it. Installs for you only, no administrator rights, with a Start menu entry and an uninstaller |
+| The desktop app, portable | `WrsrModManager-<version>-win-x64.zip` | Unzip anywhere (not inside the game folder) and run `WrsrModManager.exe` |
+| Only the command line | `wrmm-<version>-win-x64.zip` or `wrmm-<version>-linux-x64.tar.gz` | Unpack and put `wrmm` on your `PATH` |
 
-Or build from source: see [docs/development.md](docs/development.md).
+There are `arm64` builds of each for Arm PCs. Both desktop downloads include `wrmm.exe`, and
+nothing else needs to be installed: .NET and the Windows App SDK are inside.
+
+**Windows will warn about an unknown publisher.** The files are not code-signed yet, so on first
+run SmartScreen shows "Windows protected your PC": choose **More info → Run anyway**. To check that
+a download is the file published here, compare its SHA-256 with `SHA256SUMS.txt` from the same
+release (`Get-FileHash <file>` in PowerShell; `sha256sum -c SHA256SUMS.txt --ignore-missing` on
+Linux).
+
+Install, update and uninstall are described in
+[Getting started](docs/user-guide/getting-started.md#install). To build from source, see
+[docs/development.md](docs/development.md).
 
 ## Five-minute tour
 

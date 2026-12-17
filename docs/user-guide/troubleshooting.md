@@ -134,9 +134,12 @@ managed copy.
 ## The desktop app does not start or closes
 
 - It needs **Windows 10 version 2004 (build 19041)** or newer, 64-bit.
+- "Windows protected your PC" on first run is SmartScreen reacting to an unsigned download, not a
+  crash: choose **More info → Run anyway** ([why](getting-started.md#the-windows-warning)).
 - Unzip the whole folder; the `.exe` cannot run on its own.
 - If the app hits an unexpected error it shows a message and appends the details to `crash.log` in
-  the [data folder](getting-started.md#where-your-data-is-kept). Attach that file to a bug report
+  the [data folder](getting-started.md#where-your-data-is-kept). If it cannot even open its
+  window, the reason is written to the same file. Attach that file to a bug report
   (it contains folder paths from your computer – look through it first).
 - Everything the app does can also be done with `wrmm`, which shares the same data.
 
@@ -201,5 +204,5 @@ So you know how much to trust what:
 | Workshop search, item details, requirements, update checks | Run against the live Steam Workshop |
 | SteamCMD anonymous download of a real mod | Run for real on Linux |
 | `wrmm` end to end | Run against a simulated GOG-style game folder |
-| The desktop app | Compiled and its logic tested automatically; **not yet run by hand on Windows** |
+| The desktop app | Its logic is tested automatically, and every build is started for real on Windows: the first-run page must appear and every page must open. **Nobody has used it by hand yet**, so clicking through real work (installing, profiles, dialogs) is untested in the app itself |
 | The game loading linked folders; owner-id rules; cross-store saves | **Not tested – needs the game.** Settings exist for each case |
