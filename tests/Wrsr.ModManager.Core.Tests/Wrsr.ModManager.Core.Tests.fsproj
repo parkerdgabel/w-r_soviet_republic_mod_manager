@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Samples.fs" />
+    <Compile Include="TextTests.fs" />
+    <Compile Include="WorkshopConfigTests.fs" />
+    <Compile Include="VdfTests.fs" />
+    <Compile Include="ModScanTests.fs" />
+    <Compile Include="SaveGameTests.fs" />
+    <Compile Include="BBCodeTests.fs" />
+    <Compile Include="QueryTests.fs" />
+    <Compile Include="SearchIndexTests.fs" />
+    <Compile Include="SuggestHighlightTests.fs" />
+    <Compile Include="AnalysisTests.fs" />
+    <Compile Include="DeploymentTests.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="FsCheck.Xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wrsr.ModManager.Core/Wrsr.ModManager.Core.fsproj" />
+  </ItemGroup>
+
+</Project>
