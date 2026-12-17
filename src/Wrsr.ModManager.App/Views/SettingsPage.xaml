@@ -1,0 +1,283 @@
+<UserControl
+    x:Class="Wrsr.ModManager.Desktop.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Wrsr.ModManager.Desktop"
+    xmlns:vm="using:Wrsr.ModManager.ViewModels">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            MaxWidth="920"
+            Padding="24,12,24,24"
+            HorizontalAlignment="Left"
+            Spacing="8">
+            <TextBlock Style="{StaticResource PageTitleStyle}" Text="Settings" />
+
+            <!-- Game -->
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Game" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="8">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Game folder" />
+                            <TextBlock
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                Text="{x:Bind ViewModel.GamePath, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.GamePlatform, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                Command="{x:Bind ViewModel.OpenGameFolderCommand}"
+                                Content="Open"
+                                ToolTipService.ToolTip="Show the game folder" />
+                            <Button
+                                Command="{x:Bind ViewModel.ChooseGameFolderCommand}"
+                                Content="Choose folder…"
+                                ToolTipService.ToolTip="Pick the folder that contains SOVIET64.exe" />
+                            <Button
+                                Command="{x:Bind ViewModel.DetectGamesCommand}"
+                                Content="Find copies"
+                                ToolTipService.ToolTip="Look for Steam, GOG, Epic and standalone copies on this computer" />
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.DetectedGames}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:GameChoiceViewModel">
+                                <Grid
+                                    Margin="0,4,0,0"
+                                    AutomationProperties.Name="{x:Bind AccessibleName}"
+                                    ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Text="{x:Bind PlatformName}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource SecondaryTextStyle}"
+                                        Text="{x:Bind Path}" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Click="OnUseGame"
+                                        Content="Use this copy"
+                                        ToolTipService.ToolTip="Manage the mods of this copy of the game" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Mods -->
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Mods" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="16">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Library folder" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Where downloaded and imported mods are kept. Enabled mods are linked from here into the game." />
+                            <TextBlock
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource SecondaryTextStyle}"
+                                Text="{x:Bind ViewModel.LibraryPath, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                Command="{x:Bind ViewModel.OpenLibraryFolderCommand}"
+                                Content="Open"
+                                ToolTipService.ToolTip="Show the library folder" />
+                            <Button
+                                Command="{x:Bind ViewModel.ChooseLibraryFolderCommand}"
+                                Content="Change…"
+                                ToolTipService.ToolTip="Keep mods on another drive. Existing mods are not moved." />
+                        </StackPanel>
+                    </Grid>
+
+                    <ComboBox
+                        MinWidth="320"
+                        Header="How enabled mods reach the game"
+                        SelectedIndex="{x:Bind ViewModel.DeployModeIndex, Mode=TwoWay}"
+                        ToolTipService.ToolTip="Link is instant and uses no extra space. Choose Copy if the game does not see linked mods, or if the library is on a drive that cannot hold links (FAT32, exFAT, network shares).">
+                        <ComboBoxItem Content="Link (instant, no extra disk space)" />
+                        <ComboBoxItem Content="Copy (works on every drive)" />
+                    </ComboBox>
+
+                    <StackPanel Spacing="8">
+                        <ComboBox
+                            MinWidth="320"
+                            Header="Owner id written into enabled mods"
+                            SelectedIndex="{x:Bind ViewModel.OwnerIdPolicyIndex, Mode=TwoWay}"
+                            ToolTipService.ToolTip="Each mod names the Steam account that published it. Leave this alone unless the game ignores your mods; then try your own Steam id.">
+                            <ComboBoxItem Content="Keep the author&apos;s id (recommended)" />
+                            <ComboBoxItem Content="Use my Steam id" />
+                            <ComboBoxItem Content="Use a custom id" />
+                        </ComboBox>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}">
+                            <Run Text="Steam id found on this computer:" />
+                            <Run Text="{x:Bind ViewModel.LocalSteamUser, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBox
+                            MaxWidth="320"
+                            HorizontalAlignment="Left"
+                            Header="Custom owner id (SteamID64)"
+                            InputScope="Number"
+                            PlaceholderText="76561198000000000"
+                            Text="{x:Bind ViewModel.CustomOwnerId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Visibility="{x:Bind ViewModel.UsesCustomOwnerId, Mode=OneWay}" />
+                        <TextBlock
+                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                            Text="{x:Bind ViewModel.CustomOwnerIdError, Mode=OneWay}"
+                            TextWrapping="Wrap"
+                            Visibility="{x:Bind local:Ui.VisibleIfText(ViewModel.CustomOwnerIdError), Mode=OneWay}" />
+                    </StackPanel>
+
+                    <ToggleSwitch
+                        Header="Look for mod updates when the app starts"
+                        IsOn="{x:Bind ViewModel.CheckUpdatesOnStart, Mode=TwoWay}"
+                        OffContent="Off"
+                        OnContent="On" />
+                </StackPanel>
+            </Border>
+
+            <!-- Steam -->
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Steam Workshop access" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="16">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="SteamCMD" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Valve's download tool. The manager uses it to fetch Workshop mods; Steam itself does not need to be installed." />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.SteamCmdStatus, Mode=OneWay}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.SetupSteamCmdCommand}"
+                            Content="Download now"
+                            ToolTipService.ToolTip="Fetch SteamCMD from Valve now instead of at the first download"
+                            Visibility="{x:Bind local:Ui.CollapsedIf(ViewModel.IsSteamCmdInstalled), Mode=OneWay}" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="4">
+                            <TextBox
+                                MaxWidth="320"
+                                HorizontalAlignment="Left"
+                                Header="Steam account for downloads (optional)"
+                                PlaceholderText="Empty = anonymous"
+                                Text="{x:Bind ViewModel.SteamCmdUser, Mode=TwoWay}" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Most mods download anonymously. A few refuse; for those, enter an account that owns the game and sign in once. The password is typed into SteamCMD's own window and is never seen or stored by this app." />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.SignInToSteamCmdCommand}"
+                            Content="Sign in…"
+                            ToolTipService.ToolTip="Open SteamCMD in a console window to enter your password and Steam Guard code" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Steam Web API key (optional)" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Not needed. With a key, Workshop searches use Steam's catalogue API instead of its web pages, which is faster and can sort by more things. The key is stored encrypted for your Windows account." />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.ApiKeyStatus, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                Command="{x:Bind ViewModel.OpenApiKeyPageCommand}"
+                                Content="Get a key"
+                                ToolTipService.ToolTip="Open Steam's key page in your browser" />
+                            <Button
+                                Command="{x:Bind ViewModel.SetApiKeyCommand}"
+                                Content="Enter key…"
+                                ToolTipService.ToolTip="Paste your Steam Web API key" />
+                            <Button
+                                Command="{x:Bind ViewModel.ClearApiKeyCommand}"
+                                Content="Forget key"
+                                ToolTipService.ToolTip="Remove the stored key"
+                                Visibility="{x:Bind ViewModel.HasApiKey, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Appearance" />
+            <Border Style="{StaticResource CardStyle}">
+                <ComboBox
+                    MinWidth="320"
+                    Header="Theme"
+                    SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}"
+                    ToolTipService.ToolTip="High-contrast themes chosen in Windows settings are always respected">
+                    <ComboBoxItem Content="Use the Windows setting" />
+                    <ComboBoxItem Content="Light" />
+                    <ComboBoxItem Content="Dark" />
+                </ComboBox>
+            </Border>
+
+            <!-- About -->
+            <TextBlock Style="{StaticResource SectionTitleStyle}" Text="About" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock>
+                            <Run Text="WRSR Mod Manager" />
+                            <Run Text="{x:Bind ViewModel.Version}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Free software under the GNU General Public License v3. Not affiliated with 3Division, Hooded Horse, Valve, GOG or Epic Games." />
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Settings, profiles, the Workshop cache and SteamCMD are kept in:" />
+                        <TextBlock
+                            IsTextSelectionEnabled="True"
+                            Style="{StaticResource SecondaryTextStyle}"
+                            Text="{x:Bind ViewModel.DataFolder}" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.OpenDataFolderCommand}"
+                        Content="Open data folder"
+                        ToolTipService.ToolTip="Show the folder with settings, profiles and the crash log" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

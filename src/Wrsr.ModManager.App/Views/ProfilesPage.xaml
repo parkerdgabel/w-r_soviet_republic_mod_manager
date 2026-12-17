@@ -1,0 +1,127 @@
+<UserControl
+    x:Class="Wrsr.ModManager.Desktop.Views.ProfilesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Wrsr.ModManager.ViewModels">
+
+    <Grid Padding="24,12,24,16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource PageTitleStyle}" Text="Profiles" />
+                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="A profile remembers which mods are enabled. Keep one per save or play style and switch with one click. Mods that Steam loads itself are not part of profiles." />
+            </StackPanel>
+            <StackPanel
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    Command="{x:Bind ViewModel.SaveCurrentCommand}"
+                    Content="Save enabled mods as a profile…"
+                    Style="{StaticResource AccentButtonStyle}"
+                    ToolTipService.ToolTip="Store the mods that are enabled right now under a name" />
+                <Button
+                    Command="{x:Bind ViewModel.ImportCommand}"
+                    Content="Import…"
+                    ToolTipService.ToolTip="Add a profile from a file someone shared with you" />
+            </StackPanel>
+        </Grid>
+
+        <ListView
+            Grid.Row="1"
+            AutomationProperties.Name="Profiles"
+            ItemsSource="{x:Bind ViewModel.Profiles}"
+            SelectionMode="None">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ProfileItemViewModel">
+                    <Border
+                        Margin="0,4,0,4"
+                        AutomationProperties.Name="{x:Bind AccessibleName}"
+                        Style="{StaticResource CardStyle}">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                    <Border
+                                        Padding="8,1,8,2"
+                                        VerticalAlignment="Center"
+                                        Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                        CornerRadius="8"
+                                        Visibility="{x:Bind IsActive}">
+                                        <TextBlock
+                                            FontSize="12"
+                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                                            Text="Active" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{x:Bind Summary}" />
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind Description}" />
+                                <TextBlock
+                                    MaxLines="2"
+                                    Style="{StaticResource SecondaryTextStyle}"
+                                    Text="{x:Bind ModTitles}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <Button
+                                    Click="OnInstallMissing"
+                                    Content="Download missing mods"
+                                    ToolTipService.ToolTip="Download the Workshop mods of this profile that are not in your library"
+                                    Visibility="{x:Bind HasMissing}" />
+                                <Button
+                                    Click="OnApply"
+                                    Content="Switch to this"
+                                    ToolTipService.ToolTip="Enable exactly the mods of this profile. You see what changes before anything happens." />
+                                <Button
+                                    Click="OnExport"
+                                    Content="Export…"
+                                    ToolTipService.ToolTip="Write the profile to a file you can share" />
+                                <Button
+                                    AutomationProperties.Name="Delete profile"
+                                    Click="OnDelete"
+                                    ToolTipService.ToolTip="Delete the profile. The mods stay installed.">
+                                    <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel
+            Grid.Row="1"
+            MaxWidth="460"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+            <FontIcon
+                FontSize="32"
+                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                Glyph="&#xE8FD;" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                Text="No profiles yet. Enable the mods you want in the Library, then save them as a profile here."
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</UserControl>

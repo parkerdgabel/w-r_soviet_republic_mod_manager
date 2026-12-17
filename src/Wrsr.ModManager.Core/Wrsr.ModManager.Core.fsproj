@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Wrsr.ModManager.Core</RootNamespace>
+    <Description>Pure domain logic for the WRSR Mod Manager: file-format parsers, search engine, health checks and deployment planning.</Description>
+    <WarnOn>3390;$(WarnOn)</WarnOn>
+    <!-- The public API is called from C# and from deserialised data, so it guards against null at run time instead. -->
+    <Nullable>disable</Nullable>
+    <InternalsVisibleTo>Wrsr.ModManager.Core.Tests</InternalsVisibleTo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Domain.fs" />
+    <Compile Include="Text.fs" />
+    <Compile Include="WorkshopConfig.fs" />
+    <Compile Include="Vdf.fs" />
+    <Compile Include="ModScan.fs" />
+    <Compile Include="SaveGame.fs" />
+    <Compile Include="BBCode.fs" />
+    <Compile Include="Search/Query.fs" />
+    <Compile Include="Search/Documents.fs" />
+    <Compile Include="Search/Index.fs" />
+    <Compile Include="Search/Suggest.fs" />
+    <Compile Include="Search/Highlight.fs" />
+    <Compile Include="Analysis.fs" />
+    <Compile Include="Deployment.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FSharp.Core" />
+  </ItemGroup>
+
+</Project>

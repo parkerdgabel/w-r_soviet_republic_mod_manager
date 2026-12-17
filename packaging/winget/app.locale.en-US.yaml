@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: {{Publisher}}.WrsrModManager
+PackageVersion: {{Version}}
+PackageLocale: en-US
+Publisher: WRSR Mod Manager contributors
+PublisherUrl: {{RepositoryUrl}}
+PublisherSupportUrl: {{RepositoryUrl}}/issues
+PackageName: WRSR Mod Manager
+PackageUrl: {{RepositoryUrl}}
+License: GPL-3.0
+LicenseUrl: {{RepositoryUrl}}/blob/main/LICENSE
+ShortDescription: Mod manager for Workers & Resources Soviet Republic that works for Steam, GOG, Epic and standalone copies.
+Description: |-
+  Browse and install Steam Workshop mods without Steam, switch mods on and off, keep profiles,
+  check what each saved game needs, and find problems. Includes the wrmm command-line tool.
+Tags:
+- mod-manager
+- mods
+- soviet-republic
+- steam-workshop
+- workers-and-resources
+ReleaseNotesUrl: {{RepositoryUrl}}/releases/tag/v{{Version}}
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

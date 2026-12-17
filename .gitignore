@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+*.swp
+.DS_Store
+AppPackages/
+BundleArtifacts/

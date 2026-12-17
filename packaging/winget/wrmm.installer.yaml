@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: {{Publisher}}.wrmm
+PackageVersion: {{Version}}
+MinimumOSVersion: 10.0.19041.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: wrmm.exe
+  PortableCommandAlias: wrmm
+Commands:
+- wrmm
+ReleaseDate: {{ReleaseDate}}
+Installers:
+- Architecture: x64
+  InstallerUrl: {{DownloadUrl}}/wrmm-{{Version}}-win-x64.zip
+  InstallerSha256: {{Sha256:wrmm-{{Version}}-win-x64.zip}}
+- Architecture: arm64
+  InstallerUrl: {{DownloadUrl}}/wrmm-{{Version}}-win-arm64.zip
+  InstallerSha256: {{Sha256:wrmm-{{Version}}-win-arm64.zip}}
+ManifestType: installer
+ManifestVersion: 1.6.0

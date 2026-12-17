@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Wrsr.ModManager.ViewModels</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>View models for the WRSR Mod Manager desktop app. No dependency on any UI framework.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wrsr.ModManager.ViewModels.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj" />
+  </ItemGroup>
+
+</Project>

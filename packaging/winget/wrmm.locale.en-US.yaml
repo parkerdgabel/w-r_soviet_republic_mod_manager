@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+PackageIdentifier: {{Publisher}}.wrmm
+PackageVersion: {{Version}}
+PackageLocale: en-US
+Publisher: WRSR Mod Manager contributors
+PublisherUrl: {{RepositoryUrl}}
+PublisherSupportUrl: {{RepositoryUrl}}/issues
+PackageName: wrmm
+PackageUrl: {{RepositoryUrl}}
+License: GPL-3.0
+LicenseUrl: {{RepositoryUrl}}/blob/main/LICENSE
+ShortDescription: Command-line mod manager for Workers & Resources Soviet Republic.
+Description: |-
+  The command-line side of WRSR Mod Manager: search and install Steam Workshop mods without
+  Steam, enable and disable mods, switch profiles, inspect saves. Scriptable, with JSON output.
+Moniker: wrmm
+Tags:
+- cli
+- mod-manager
+- mods
+- soviet-republic
+- steam-workshop
+ReleaseNotesUrl: {{RepositoryUrl}}/releases/tag/v{{Version}}
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

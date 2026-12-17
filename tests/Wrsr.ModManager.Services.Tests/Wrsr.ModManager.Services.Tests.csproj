@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Wrsr.ModManager.Services.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj" />
+    <ProjectReference Include="../Wrsr.ModManager.TestSupport/Wrsr.ModManager.TestSupport.csproj" />
+  </ItemGroup>
+
+</Project>

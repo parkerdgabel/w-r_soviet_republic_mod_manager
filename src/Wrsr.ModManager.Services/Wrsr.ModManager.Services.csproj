@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Wrsr.ModManager.Services</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>File system, registry, Steam and Workshop services for the WRSR Mod Manager.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wrsr.ModManager.Services.Tests" />
+    <InternalsVisibleTo Include="Wrsr.ModManager.TestSupport" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Wrsr.ModManager.Core/Wrsr.ModManager.Core.fsproj" />
+  </ItemGroup>
+
+</Project>

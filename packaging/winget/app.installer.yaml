@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: {{Publisher}}.WrsrModManager
+PackageVersion: {{Version}}
+MinimumOSVersion: 10.0.19041.0
+InstallerType: inno
+Scope: user
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+UpgradeBehavior: install
+ReleaseDate: {{ReleaseDate}}
+Installers:
+- Architecture: x64
+  InstallerUrl: {{DownloadUrl}}/WrsrModManager-{{Version}}-win-x64-setup.exe
+  InstallerSha256: {{Sha256:WrsrModManager-{{Version}}-win-x64-setup.exe}}
+- Architecture: arm64
+  InstallerUrl: {{DownloadUrl}}/WrsrModManager-{{Version}}-win-arm64-setup.exe
+  InstallerSha256: {{Sha256:WrsrModManager-{{Version}}-win-arm64-setup.exe}}
+ManifestType: installer
+ManifestVersion: 1.6.0
