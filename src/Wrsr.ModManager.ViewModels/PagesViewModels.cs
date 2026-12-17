@@ -59,7 +59,7 @@ public sealed partial class ProfilesViewModel : ObservableObject
             var titles = string.Join(", ", p.EnabledMods.Take(6).Select(manager.TitleOf)) + (p.EnabledMods.Length > 6 ? $" and {p.EnabledMods.Length - 6} more" : "");
             Profiles.Add(new ProfileItemViewModel(
                 p.Name, p.Description, p.EnabledMods.Length, p.EnabledMods.Count(id => !manager.Library.Contains(id)),
-                p.Name == manager.Settings.ActiveProfile, titles));
+                manager.IsActiveProfile(p), titles));
         }
 
         IsEmpty = Profiles.Count == 0;

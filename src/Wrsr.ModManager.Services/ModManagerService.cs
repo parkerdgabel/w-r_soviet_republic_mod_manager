@@ -313,6 +313,23 @@ public sealed class ModManagerService
         return outcomes;
     }
 
+    /// <summary>
+    /// True when a profile is the one last saved or switched to <em>and</em> the enabled managed
+    /// mods still are exactly its mods (those of them that are in the library). Flipping a single
+    /// switch afterwards makes no profile active, so the marker never claims more than is true.
+    /// </summary>
+    public bool IsActiveProfile(Profile profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        if (!string.Equals(profile.Name, Settings.ActiveProfile, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var wanted = profile.EnabledMods.Where(Library.Contains).ToHashSet();
+        return wanted.SetEquals(EnabledMods());
+    }
+
     /// <summary>Enables exactly the mods of a profile and disables every other managed mod.</summary>
     /// <exception cref="ModManagerException">The profile does not exist.</exception>
     public IReadOnlyList<DeployOutcome> ApplyProfile(string name, bool dryRun = false)

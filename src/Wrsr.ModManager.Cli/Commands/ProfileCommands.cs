@@ -17,6 +17,14 @@ public static partial class CliApp
         list.Run(_ =>
         {
             var manager = context.Manager;
+
+            // Which profile is active depends on what is enabled, so the game's folders are read
+            // when a game is known. Without one the profiles are still listed, none marked.
+            if (!string.IsNullOrWhiteSpace(context.GameOverride) || manager.Game is not null)
+            {
+                context.RequireGame();
+            }
+
             var profiles = manager.Profiles.List();
             if (context.Json)
             {
@@ -39,7 +47,7 @@ public static partial class CliApp
             foreach (var p in profiles)
             {
                 table.AddRow(
-                    p.Name == manager.Settings.ActiveProfile ? "[green]●[/]" : "", Markup.Escape(p.Name), p.EnabledMods.Length.ToString(),
+                    manager.IsActiveProfile(p) ? "[green]●[/]" : "", Markup.Escape(p.Name), p.EnabledMods.Length.ToString(),
                     Render.Date(p.ModifiedUtc), Markup.Escape(p.Description));
             }
 
@@ -213,7 +221,7 @@ public static partial class CliApp
     {
         name = p.Name,
         description = p.Description,
-        active = p.Name == manager.Settings.ActiveProfile,
+        active = manager.IsActiveProfile(p),
         createdUtc = p.CreatedUtc,
         modifiedUtc = p.ModifiedUtc,
         mods = p.EnabledMods.Select(id => new { id, title = manager.TitleOf(id), inLibrary = manager.Library.Contains(id) }),

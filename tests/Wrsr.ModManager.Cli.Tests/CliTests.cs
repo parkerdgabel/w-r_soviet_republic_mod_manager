@@ -344,6 +344,22 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
+    public async Task A_profile_is_marked_active_only_while_its_mods_are_what_is_enabled()
+    {
+        await _cli.RunAsync("install", "300", "310");
+        await _cli.RunAsync("profile", "save", "Trams");
+
+        static bool Active(CliResult list) => list.Json.EnumerateArray().Single().GetProperty("active").GetBoolean();
+        Assert.True(Active(await _cli.RunAsync("profile", "list", "--json")));
+
+        await _cli.RunAsync("disable", "310");
+        Assert.False(Active(await _cli.RunAsync("profile", "list", "--json")));
+
+        await _cli.RunAsync("profile", "apply", "Trams");
+        Assert.True(Active(await _cli.RunAsync("profile", "list", "--json")));
+    }
+
+    [Fact]
     public async Task An_imported_profile_can_fetch_its_missing_mods()
     {
         var file = Path.Combine(_cli.Machine.Root, "shared.json");
