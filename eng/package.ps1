@@ -79,6 +79,7 @@ Copy-Item (Join-Path $cliPublish 'wrmm.exe') $appFolder
 Copy-Item (Join-Path $cliPublish 'wrmm.exe') $cliFolder
 foreach ($folder in @($appFolder, $cliFolder)) {
     Copy-Item (Join-Path $root 'LICENSE') (Join-Path $folder 'LICENSE.txt')
+    Copy-Item (Join-Path $root 'LICENSE-EXCEPTION.md') $folder
     Copy-Item (Join-Path $root 'THIRD-PARTY-NOTICES.md') $folder
 }
 

@@ -29,7 +29,7 @@ dotnet publish "$root/src/Wrsr.ModManager.Cli" --configuration Release --runtime
 
 cp "$publish/wrmm" "$stage/$name/wrmm"
 chmod 755 "$stage/$name/wrmm"
-cp "$root/LICENSE" "$root/THIRD-PARTY-NOTICES.md" "$stage/$name/"
+cp "$root/LICENSE" "$root/LICENSE-EXCEPTION.md" "$root/THIRD-PARTY-NOTICES.md" "$stage/$name/"
 
 tar -C "$stage" -czf "$output/$name.tar.gz" "$name"
 echo "Wrote $output/$name.tar.gz"

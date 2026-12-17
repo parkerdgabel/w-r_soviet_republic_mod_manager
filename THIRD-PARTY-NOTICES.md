@@ -1,6 +1,8 @@
 # Third-party notices
 
-WRSR Mod Manager is licensed under the GNU General Public License, version 3 (see `LICENSE`).
+WRSR Mod Manager is licensed under the GNU General Public License, version 3 or later (see
+`LICENSE`), with an additional permission that allows combining it with the Windows App SDK (see
+`LICENSE-EXCEPTION.md`).
 
 The release builds are self-contained: they include the components below, each under its own
 licence. The full licence texts are in the linked repositories and inside each NuGet package.

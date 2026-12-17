@@ -118,5 +118,9 @@ first use. Mods that the Steam client subscribed to are shown but left to Steam.
 
 ## License
 
-[GPL-3.0](LICENSE). Not affiliated with 3Division, Hooded Horse, Valve, GOG or Epic Games.
+[GPL-3.0-or-later](LICENSE), with an [additional permission](LICENSE-EXCEPTION.md) that allows
+combining the app with Microsoft's Windows App SDK, which the Windows downloads include. The
+bundled components and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+Not affiliated with 3Division, Hooded Horse, Valve, GOG or Epic Games.
 *Workers & Resources: Soviet Republic* is a trademark of its owners.
