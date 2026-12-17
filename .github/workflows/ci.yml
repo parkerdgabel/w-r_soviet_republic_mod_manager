@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  # Everything except the WinUI app: core, services, view models, CLI and all tests.
+  portable:
+    name: Portable (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build WrsrModManager.Portable.slnf --configuration Release
+      - name: Test
+        run: eng/test.sh Release
+      - name: Publish wrmm (linux-x64)
+        run: dotnet publish src/Wrsr.ModManager.Cli --configuration Release --runtime linux-x64 --self-contained -p:PublishSingleFile=true --output artifacts/wrmm-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrmm-linux-x64
+          path: artifacts/wrmm-linux-x64
+          if-no-files-found: error
+
+  # The whole solution, including the desktop app, which only builds on Windows.
+  windows:
+    name: Desktop app (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build WrsrModManager.slnx --configuration Release
+      - name: Test
+        shell: bash
+        run: eng/test.sh Release
+      - name: Publish desktop app (win-x64)
+        run: dotnet publish src/Wrsr.ModManager.App --configuration Release --runtime win-x64 --output artifacts/WrsrModManager-win-x64
+      - name: Publish wrmm (win-x64)
+        run: dotnet publish src/Wrsr.ModManager.Cli --configuration Release --runtime win-x64 --self-contained -p:PublishSingleFile=true --output artifacts/wrmm-win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WrsrModManager-win-x64
+          path: artifacts/WrsrModManager-win-x64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrmm-win-x64
+          path: artifacts/wrmm-win-x64
+          if-no-files-found: error

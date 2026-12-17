@@ -103,7 +103,7 @@ public abstract partial class ModListViewModel : ObservableObject
         if (!_settingSort && value is not null)
         {
             Query = Core.Search.Query.SetSort(Query, value.Key);
-            _ = SearchAsync();
+            SearchSoon();
         }
     }
 
@@ -261,8 +261,14 @@ public abstract partial class ModListViewModel : ObservableObject
     private void OnFacetToggled(FacetValueViewModel value)
     {
         Query = Core.Search.Query.SetFilter(Query, value.Field, value.Value, value.IsSelected);
-        _ = SearchAsync();
+        SearchSoon();
     }
+
+    /// <summary>
+    /// Searches once the control that asked for it has finished handling its own change: the
+    /// search rebuilds the very lists (facets, sort) that control lives in.
+    /// </summary>
+    private void SearchSoon() => Session.Dispatcher.Post(() => _ = SearchAsync());
 }
 
 /// <summary>The Library page: the mods on this computer.</summary>

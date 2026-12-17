@@ -4,11 +4,7 @@
     <Project Path="src/Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj" />
     <Project Path="src/Wrsr.ModManager.ViewModels/Wrsr.ModManager.ViewModels.csproj" />
     <Project Path="src/Wrsr.ModManager.Cli/Wrsr.ModManager.Cli.csproj" />
-    <Project Path="src/Wrsr.ModManager.App/Wrsr.ModManager.App.csproj">
-      <Platform Solution="*|Any CPU" Project="x64" />
-      <Platform Solution="*|x64" Project="x64" />
-      <Platform Solution="*|ARM64" Project="ARM64" />
-    </Project>
+    <Project Path="src/Wrsr.ModManager.App/Wrsr.ModManager.App.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Wrsr.ModManager.TestSupport/Wrsr.ModManager.TestSupport.csproj" />

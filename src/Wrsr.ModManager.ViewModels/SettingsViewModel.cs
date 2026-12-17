@@ -53,15 +53,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Copies of the game found on this computer.</summary>
     public ObservableCollection<GameChoiceViewModel> DetectedGames { get; } = [];
 
-    /// <summary>The names offered for <see cref="DeployModeIndex"/>.</summary>
-    public IReadOnlyList<string> DeployModes { get; } = ["Link (no extra disk space)", "Copy (works on every drive)"];
-
-    /// <summary>The names offered for <see cref="OwnerIdPolicyIndex"/>.</summary>
-    public IReadOnlyList<string> OwnerIdPolicies { get; } = ["Keep the author's id", "Use my Steam id", "Use a custom id"];
-
-    /// <summary>The names offered for <see cref="ThemeIndex"/>.</summary>
-    public IReadOnlyList<string> Themes { get; } = ["Use system setting", "Light", "Dark"];
-
     /// <summary>Folder of the selected game copy, or an empty string.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGame))]
@@ -338,9 +329,23 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
-    partial void OnDeployModeIndexChanged(int value) => Change(s => s.DeployMode = (DeployMode)Math.Clamp(value, 0, 1));
+    // A list control reports -1 while it has no selection (for instance while it is being
+    // built); that is not a choice the user made and must never reach the settings file.
+    partial void OnDeployModeIndexChanged(int value)
+    {
+        if (value is 0 or 1)
+        {
+            Change(s => s.DeployMode = (DeployMode)value);
+        }
+    }
 
-    partial void OnOwnerIdPolicyIndexChanged(int value) => Change(s => s.OwnerIdPolicy = (OwnerIdPolicy)Math.Clamp(value, 0, 2));
+    partial void OnOwnerIdPolicyIndexChanged(int value)
+    {
+        if (value is >= 0 and <= 2)
+        {
+            Change(s => s.OwnerIdPolicy = (OwnerIdPolicy)value);
+        }
+    }
 
     partial void OnCustomOwnerIdChanged(string value)
     {
@@ -367,6 +372,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnThemeIndexChanged(int value)
     {
+        if (value is < 0 or > 2)
+        {
+            return;
+        }
+
         var theme = value switch { 1 => "light", 2 => "dark", _ => "system" };
         Change(s => s.Theme = theme);
         if (!_loading)

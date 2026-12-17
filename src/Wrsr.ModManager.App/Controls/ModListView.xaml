@@ -1,0 +1,459 @@
+<UserControl
+    x:Class="Wrsr.ModManager.Desktop.Controls.ModListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Wrsr.ModManager.Desktop"
+    xmlns:vm="using:Wrsr.ModManager.ViewModels">
+
+    <!-- Filters on the left, results in the middle, details of the selected mod on the right. -->
+    <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="216" />
+            <ColumnDefinition Width="*" MinWidth="320" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Filters with live counts. Ticking one edits the search text, so it can be saved and shared. -->
+        <ScrollViewer
+            AutomationProperties.Name="Filters"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="0,0,12,16">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Filters" />
+                <HyperlinkButton
+                    Margin="-12,0,0,8"
+                    Click="OnClearFilters"
+                    Content="Clear search and filters"
+                    ToolTipService.ToolTip="Show everything again"
+                    Visibility="{x:Bind local:Ui.VisibleIfText(ViewModel.Query), Mode=OneWay}" />
+                <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Facets}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:FacetGroupViewModel">
+                            <StackPanel Margin="0,8,0,4">
+                                <TextBlock
+                                    Margin="0,0,0,2"
+                                    Style="{StaticResource SecondaryTextStyle}"
+                                    Text="{x:Bind Title}" />
+                                <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Values}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FacetValueViewModel">
+                                            <CheckBox
+                                                MinHeight="28"
+                                                AutomationProperties.Name="{x:Bind AccessibleName}"
+                                                Click="OnFacetClick"
+                                                Content="{x:Bind Display}"
+                                                IsChecked="{x:Bind IsSelected, Mode=OneWay}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Results -->
+        <Grid Grid.Column="1" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind ViewModel.Summary, Mode=OneWay}" />
+                <HyperlinkButton
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Click="OnCorrectionClick"
+                    Content="{x:Bind local:Ui.DidYouMean(ViewModel.CorrectedQuery), Mode=OneWay}"
+                    ToolTipService.ToolTip="Search for the suggested spelling instead"
+                    Visibility="{x:Bind ViewModel.HasCorrection, Mode=OneWay}" />
+                <ComboBox
+                    x:Name="SortBox"
+                    Grid.Column="2"
+                    MinWidth="200"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Sort by"
+                    ItemsSource="{x:Bind ViewModel.SortOptions}"
+                    SelectedItem="{x:Bind ViewModel.SelectedSort, Mode=OneWay}"
+                    SelectionChanged="OnSortChanged"
+                    ToolTipService.ToolTip="Order of the results">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SortOption">
+                            <TextBlock Text="{x:Bind Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </Grid>
+
+            <!-- Parts of the search text that could not be understood. -->
+            <ItemsControl
+                Grid.Row="1"
+                IsTabStop="False"
+                ItemsSource="{x:Bind ViewModel.Warnings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <InfoBar
+                            Margin="0,0,0,4"
+                            IsClosable="False"
+                            IsOpen="True"
+                            Message="{x:Bind}"
+                            Severity="Warning" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <ListView
+                x:Name="List"
+                Grid.Row="2"
+                AutomationProperties.Name="Mods"
+                ItemsSource="{x:Bind ViewModel.Items}"
+                SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
+                SelectionChanged="OnSelectionChanged"
+                SelectionMode="Single">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModItemViewModel">
+                        <Grid
+                            Padding="0,8,0,8"
+                            AutomationProperties.Name="{x:Bind AccessibleName, Mode=OneWay}"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Preview picture, with the category icon showing through when there is none. -->
+                            <Grid
+                                Width="64"
+                                Height="64"
+                                Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                CornerRadius="6">
+                                <FontIcon
+                                    FontSize="24"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Glyph="{x:Bind CategoryGlyph}" />
+                                <Image Source="{x:Bind local:Ui.Thumbnail(Preview)}" Stretch="UniformToFill" />
+                            </Grid>
+
+                            <StackPanel
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Spacing="2">
+                                <TextBlock
+                                    local:Rich.Segments="{x:Bind TitleSegments}"
+                                    FontSize="15"
+                                    TextTrimming="CharacterEllipsis" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind CategoryName}" />
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ByLine}" />
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind OriginName}" />
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind SubscribersText}" />
+                                </StackPanel>
+                                <TextBlock
+                                    local:Rich.Segments="{x:Bind SnippetSegments}"
+                                    MaxLines="2"
+                                    Style="{StaticResource SecondaryTextStyle}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <FontIcon
+                                    AutomationProperties.Name="Needs attention"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                    Glyph="&#xE7BA;"
+                                    ToolTipService.ToolTip="This mod needs attention. Select it to see why."
+                                    Visibility="{x:Bind HasWarnings}" />
+                                <FontIcon
+                                    AutomationProperties.Name="Requirements missing"
+                                    FontSize="16"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Glyph="&#xE71B;"
+                                    ToolTipService.ToolTip="A mod this one requires is missing or disabled. Select it to fix that."
+                                    Visibility="{x:Bind HasMissingDependencies}" />
+                                <Button
+                                    Click="OnUpdateClick"
+                                    Content="Update"
+                                    ToolTipService.ToolTip="A newer version is on the Workshop. Download it now."
+                                    Visibility="{x:Bind IsOutdated}" />
+                                <ToggleSwitch
+                                    MinWidth="0"
+                                    AutomationProperties.Name="Enabled"
+                                    IsOn="{x:Bind IsEnabled, Mode=OneWay}"
+                                    OffContent="Off"
+                                    OnContent="On"
+                                    Toggled="OnItemToggled"
+                                    ToolTipService.ToolTip="{x:Bind ToggleHint, Mode=OneWay}"
+                                    Visibility="{x:Bind CanToggle}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource SecondaryTextStyle}"
+                                    Text="{x:Bind ToggleHint, Mode=OneWay}"
+                                    MaxWidth="180"
+                                    Visibility="{x:Bind CanConvert}" />
+                                <Button
+                                    Click="OnAdoptClick"
+                                    Content="Adopt"
+                                    ToolTipService.ToolTip="This folder was copied into the game by hand. Adopt it so it can be switched on and off, updated and added to profiles."
+                                    Visibility="{x:Bind CanAdopt}" />
+                                <Button
+                                    Click="OnInstallClick"
+                                    Content="Install"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    ToolTipService.ToolTip="Download this mod, and the mods it requires, and enable it"
+                                    Visibility="{x:Bind CanInstall}" />
+                                <Button
+                                    AutomationProperties.Name="More actions"
+                                    Click="OnMoreClick"
+                                    ToolTipService.ToolTip="More actions">
+                                    <FontIcon FontSize="14" Glyph="&#xE712;" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <!-- Nothing to show, and why. -->
+            <StackPanel
+                Grid.Row="2"
+                MaxWidth="420"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+                <FontIcon
+                    FontSize="32"
+                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                    Glyph="&#xE721;" />
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    HorizontalTextAlignment="Center"
+                    Text="{x:Bind ViewModel.EmptyMessage, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <ProgressRing
+                Grid.Row="2"
+                Width="32"
+                Height="32"
+                AutomationProperties.Name="Loading"
+                IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Details of the selected mod -->
+        <Border
+            Grid.Column="2"
+            Width="400"
+            Padding="0"
+            Style="{StaticResource CardStyle}"
+            Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+            <ScrollViewer AutomationProperties.Name="Details" VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="16" Spacing="12">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            IsTextSelectionEnabled="True"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            Text="{x:Bind ViewModel.Details.Item.Title, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            AutomationProperties.Name="Close details"
+                            Click="OnCloseDetails"
+                            ToolTipService.ToolTip="Close details">
+                            <FontIcon FontSize="12" Glyph="&#xE711;" />
+                        </Button>
+                    </Grid>
+
+                    <TextBlock
+                        Style="{StaticResource SecondaryTextStyle}"
+                        Text="{x:Bind ViewModel.Details.Item.ByLine, Mode=OneWay}"
+                        Visibility="{x:Bind local:Ui.VisibleIfText(ViewModel.Details.Item.ByLine), Mode=OneWay}" />
+
+                    <Image
+                        MaxHeight="220"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="Preview picture"
+                        Source="{x:Bind local:Ui.Picture(ViewModel.Details.Item.Preview), Mode=OneWay}"
+                        Stretch="Uniform"
+                        Visibility="{x:Bind local:Ui.VisibleIfText(ViewModel.Details.Item.Preview), Mode=OneWay}" />
+
+                    <!-- What can be done with it -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Click="OnDetailsInstall"
+                            Content="Install"
+                            Style="{StaticResource AccentButtonStyle}"
+                            ToolTipService.ToolTip="Download this mod, and the mods it requires, and enable it"
+                            Visibility="{x:Bind ViewModel.Details.Item.CanInstall, Mode=OneWay}" />
+                        <Button
+                            Click="OnDetailsUpdate"
+                            Content="Update"
+                            Style="{StaticResource AccentButtonStyle}"
+                            ToolTipService.ToolTip="Download the newer version from the Workshop"
+                            Visibility="{x:Bind ViewModel.Details.Item.IsOutdated, Mode=OneWay}" />
+                        <Button
+                            Click="OnDetailsAdopt"
+                            Content="Adopt into library"
+                            ToolTipService.ToolTip="Move this hand-copied folder into the manager's library so it can be switched on and off"
+                            Visibility="{x:Bind ViewModel.Details.Item.CanAdopt, Mode=OneWay}" />
+                        <Button
+                            Click="OnDetailsConvert"
+                            Content="Copy into library"
+                            ToolTipService.ToolTip="Keep a copy that the manager controls. Unsubscribe in Steam afterwards, or the mod is loaded twice."
+                            Visibility="{x:Bind ViewModel.Details.Item.CanConvert, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Click="OnDetailsOpenPage"
+                            Content="Open Workshop page"
+                            ToolTipService.ToolTip="Open this item's Steam Workshop page in your browser"
+                            Visibility="{x:Bind local:Ui.VisibleIfText(ViewModel.Details.Item.WorkshopUrl), Mode=OneWay}" />
+                        <Button
+                            Click="OnDetailsOpenFolder"
+                            Content="Open folder"
+                            ToolTipService.ToolTip="Show the mod's files"
+                            Visibility="{x:Bind ViewModel.Details.Item.IsInstalled, Mode=OneWay}" />
+                        <Button
+                            Click="OnDetailsRemove"
+                            Content="Remove"
+                            ToolTipService.ToolTip="Disable the mod and delete it from the library"
+                            Visibility="{x:Bind ViewModel.Details.Item.CanRemove, Mode=OneWay}" />
+                    </StackPanel>
+
+                    <!-- Things the user should know before playing with it -->
+                    <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Details.Warnings}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <InfoBar
+                                    Margin="0,0,0,4"
+                                    IsClosable="False"
+                                    IsOpen="True"
+                                    Message="{x:Bind}"
+                                    Severity="Warning" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <InfoBar
+                        Title="Needs paid DLC"
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.Details.HasRequiredDlc, Mode=OneWay}"
+                        Message="{x:Bind ViewModel.Details.RequiredDlc, Mode=OneWay}"
+                        Severity="Informational" />
+
+                    <!-- Facts -->
+                    <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Details.Facts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DetailFact">
+                                <Grid Margin="0,2,0,2" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="110" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind Label}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        IsTextSelectionEnabled="True"
+                                        Text="{x:Bind Value}"
+                                        TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Other mods this one needs -->
+                    <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.Details.HasRequirements, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Requires" />
+                        <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Details.Requirements}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RequirementViewModel">
+                                    <Grid
+                                        Margin="0,2,0,2"
+                                        AutomationProperties.Name="{x:Bind AccessibleName}"
+                                        ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon FontSize="14" Glyph="{x:Bind local:Ui.CheckGlyph(IsSatisfied)}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Text="{x:Bind Title}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            Style="{StaticResource SecondaryTextStyle}"
+                                            Text="{x:Bind Status}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button
+                                Click="OnInstallRequirements"
+                                Content="Download missing"
+                                ToolTipService.ToolTip="Download the required mods that are not installed"
+                                Visibility="{x:Bind ViewModel.Details.CanInstallRequirements, Mode=OneWay}" />
+                            <Button
+                                Click="OnEnableRequirements"
+                                Content="Enable all"
+                                ToolTipService.ToolTip="Switch on the required mods that are installed but disabled" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <ProgressBar
+                        AutomationProperties.Name="Loading details"
+                        IsIndeterminate="True"
+                        Visibility="{x:Bind ViewModel.Details.IsLoading, Mode=OneWay}" />
+
+                    <!-- The author's description -->
+                    <TextBlock Style="{StaticResource SectionTitleStyle}" Text="Description" />
+                    <RichTextBlock
+                        local:Rich.Runs="{x:Bind ViewModel.Details.Description, Mode=OneWay}"
+                        IsTextSelectionEnabled="True"
+                        TextWrapping="Wrap" />
+
+                    <!-- What the mod adds to the game -->
+                    <Expander
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        Header="Objects in this mod"
+                        Visibility="{x:Bind ViewModel.Details.HasObjects, Mode=OneWay}">
+                        <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.Details.Objects}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock
+                                        IsTextSelectionEnabled="True"
+                                        Text="{x:Bind}"
+                                        TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

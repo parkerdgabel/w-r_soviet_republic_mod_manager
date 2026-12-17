@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "WrsrModManager.slnx",
+    "projects": [
+      "src/Wrsr.ModManager.Core/Wrsr.ModManager.Core.fsproj",
+      "src/Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj",
+      "src/Wrsr.ModManager.ViewModels/Wrsr.ModManager.ViewModels.csproj",
+      "src/Wrsr.ModManager.Cli/Wrsr.ModManager.Cli.csproj",
+      "tests/Wrsr.ModManager.TestSupport/Wrsr.ModManager.TestSupport.csproj",
+      "tests/Wrsr.ModManager.Core.Tests/Wrsr.ModManager.Core.Tests.fsproj",
+      "tests/Wrsr.ModManager.Services.Tests/Wrsr.ModManager.Services.Tests.csproj",
+      "tests/Wrsr.ModManager.ViewModels.Tests/Wrsr.ModManager.ViewModels.Tests.csproj",
+      "tests/Wrsr.ModManager.Cli.Tests/Wrsr.ModManager.Cli.Tests.csproj"
+    ]
+  }
+}

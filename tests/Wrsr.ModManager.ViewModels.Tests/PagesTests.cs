@@ -312,3 +312,51 @@ public sealed class SettingsPageTests
         Assert.Contains(h.Notices, n => n.Contains("Enter your Steam account name first"));
     }
 }
+
+public sealed class HelpContentTests
+{
+    [Fact]
+    public void Every_search_example_on_the_help_page_is_understood_by_the_parser()
+    {
+        Assert.NotEmpty(HelpContent.SearchExamples);
+        Assert.All(HelpContent.SearchExamples, example =>
+        {
+            var parsed = Core.Search.Query.Parse(example.Query, DateTimeOffset.UtcNow);
+            Assert.True(parsed.Warnings.Length == 0, $"'{example.Query}': {string.Join("; ", parsed.Warnings)}");
+            Assert.False(Core.Search.Query.IsEmpty(parsed), $"'{example.Query}' parsed to nothing");
+        });
+    }
+
+    [Fact]
+    public void Every_listed_type_value_is_a_real_filter()
+    {
+        var values = HelpContent.CategoryValues.Split(", ");
+        Assert.Equal(8, values.Length);
+        Assert.All(values, value =>
+        {
+            var parsed = Core.Search.Query.Parse("type:" + value, DateTimeOffset.UtcNow);
+            Assert.Empty(parsed.Warnings);
+            Assert.Single(parsed.Filters);
+        });
+    }
+
+    [Fact]
+    public async Task Examples_behave_as_described_on_a_real_library()
+    {
+        using var h = new ShellHarness();
+        await h.Shell.InitializeAsync();
+        await h.InstallAsync(100, 300);
+
+        h.Shell.ShowInLibrary("type:building,vehicle");
+        Assert.Equal(3, h.Shell.Library.Items.Count);
+
+        h.Shell.ShowInLibrary("tram -depot");
+        Assert.Equal(300UL, Assert.Single(h.Shell.Library.Items).Id);
+
+        h.Shell.ShowInLibrary("updated:>1y");
+        Assert.Empty(h.Shell.Library.Items);
+
+        h.Shell.ShowInLibrary("updated:>=2026-01");
+        Assert.Equal(3, h.Shell.Library.Items.Count);
+    }
+}

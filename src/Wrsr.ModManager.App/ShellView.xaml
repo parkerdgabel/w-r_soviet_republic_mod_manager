@@ -1,0 +1,246 @@
+<UserControl
+    x:Class="Wrsr.ModManager.Desktop.ShellView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Wrsr.ModManager.Desktop"
+    xmlns:vm="using:Wrsr.ModManager.ViewModels">
+
+    <Grid KeyboardAcceleratorPlacementMode="Hidden">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnFocusSearch" />
+            <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnFocusSearch" />
+            <KeyboardAccelerator Key="F5" Invoked="OnRescan" />
+        </Grid.KeyboardAccelerators>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Title bar: app name, the search box that works on every page, saved searches. -->
+        <TitleBar
+            x:Name="AppTitleBar"
+            Title="WRSR Mod Manager"
+            Subtitle="{x:Bind ViewModel.GameSummary, Mode=OneWay}"
+            IsPaneToggleButtonVisible="True"
+            PaneToggleRequested="OnPaneToggleRequested">
+            <TitleBar.IconSource>
+                <FontIconSource Glyph="&#xE7FC;" />
+            </TitleBar.IconSource>
+
+            <Grid
+                MinWidth="320"
+                MaxWidth="640"
+                ColumnSpacing="4"
+                IsHitTestVisible="{x:Bind local:Ui.Not(ViewModel.NeedsFirstRun), Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <AutoSuggestBox
+                    x:Name="SearchBox"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Search mods"
+                    ItemsSource="{x:Bind ViewModel.Search.Suggestions}"
+                    PlaceholderText="{x:Bind ViewModel.Search.Placeholder, Mode=OneWay}"
+                    QueryIcon="Find"
+                    QuerySubmitted="OnSearchSubmitted"
+                    Text="{x:Bind ViewModel.Search.Text, Mode=OneWay}"
+                    TextChanged="OnSearchTextChanged"
+                    ToolTipService.ToolTip="Type words, or filters such as type:vehicle, tag:tram, is:outdated. See Help for the full list."
+                    UpdateTextOnSelect="False">
+                    <AutoSuggestBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SuggestionItem">
+                            <Grid ColumnSpacing="10" AutomationProperties.Name="{x:Bind AccessibleName}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="14"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="{x:Bind Glyph}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Text="{x:Bind Display}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource SecondaryTextStyle}"
+                                    Text="{x:Bind Detail}" />
+                            </Grid>
+                        </DataTemplate>
+                    </AutoSuggestBox.ItemTemplate>
+                </AutoSuggestBox>
+
+                <Button
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Saved and recent searches"
+                    ToolTipService.ToolTip="Saved and recent searches">
+                    <FontIcon FontSize="14" Glyph="&#xE728;" />
+                    <Button.Flyout>
+                        <MenuFlyout Opening="OnSavedSearchesOpening" Placement="BottomEdgeAlignedRight" />
+                    </Button.Flyout>
+                </Button>
+            </Grid>
+        </TitleBar>
+
+        <!-- First run: nothing else is usable until the game folder is known. -->
+        <ContentPresenter
+            x:Name="FirstRunHost"
+            Grid.Row="1"
+            Visibility="{x:Bind ViewModel.NeedsFirstRun, Mode=OneWay}" />
+
+        <NavigationView
+            x:Name="Nav"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="True"
+            OpenPaneLength="248"
+            PaneDisplayMode="Left"
+            SelectionChanged="OnNavSelectionChanged"
+            Visibility="{x:Bind local:Ui.CollapsedIf(ViewModel.NeedsFirstRun), Mode=OneWay}">
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    x:Name="NavLibrary"
+                    Content="Library"
+                    Tag="Library"
+                    ToolTipService.ToolTip="The mods on this computer: switch them on and off, update, remove">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F1;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge
+                            AutomationProperties.Name="Updates available"
+                            Visibility="{x:Bind local:Ui.VisibleIfPositive(ViewModel.UpdateCount), Mode=OneWay}"
+                            Value="{x:Bind ViewModel.UpdateCount, Mode=OneWay}" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="Browse Workshop"
+                    Tag="Browse"
+                    ToolTipService.ToolTip="Find and install mods from the Steam Workshop; no Steam account needed">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE774;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="Downloads"
+                    Tag="Downloads"
+                    ToolTipService.ToolTip="Running and finished downloads">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE896;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge
+                            AutomationProperties.Name="Downloads in progress"
+                            Visibility="{x:Bind local:Ui.VisibleIfPositive(ViewModel.ActiveDownloads), Mode=OneWay}"
+                            Value="{x:Bind ViewModel.ActiveDownloads, Mode=OneWay}" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="Profiles"
+                    Tag="Profiles"
+                    ToolTipService.ToolTip="Named sets of enabled mods you can switch between">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8FD;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="Saves"
+                    Tag="Saves"
+                    ToolTipService.ToolTip="Which mods each saved game needs">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE74E;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="Health"
+                    Tag="Health"
+                    ToolTipService.ToolTip="Problems found in your mods and how to fix them">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE95E;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge
+                            AutomationProperties.Name="Problems found"
+                            Visibility="{x:Bind local:Ui.VisibleIfPositive(ViewModel.IssueCount), Mode=OneWay}"
+                            Value="{x:Bind ViewModel.IssueCount, Mode=OneWay}" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem
+                    Content="Help"
+                    Tag="Help"
+                    ToolTipService.ToolTip="How the manager works, search syntax and platform notes">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE897;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <NavigationView.PaneFooter>
+                <StackPanel Margin="12,8,12,8" Spacing="8" Visibility="{x:Bind Nav.IsPaneOpen, Mode=OneWay}">
+                    <Button
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="Start the game"
+                        Click="OnLaunchGame"
+                        IsEnabled="{x:Bind ViewModel.CanLaunchGame, Mode=OneWay}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        ToolTipService.ToolTip="Start Workers &amp; Resources with the mods that are enabled now">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="14" Glyph="&#xE768;" />
+                            <TextBlock Text="Start game" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </NavigationView.PaneFooter>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- What the manager is doing right now. -->
+                <StackPanel Visibility="{x:Bind ViewModel.Session.IsBusy, Mode=OneWay}">
+                    <ProgressBar AutomationProperties.Name="Working" IsIndeterminate="True" />
+                    <TextBlock
+                        Margin="24,4,24,0"
+                        Style="{StaticResource SecondaryTextStyle}"
+                        Text="{x:Bind ViewModel.Session.BusyMessage, Mode=OneWay}" />
+                </StackPanel>
+
+                <!-- Results of what the user did; newest first. -->
+                <ItemsControl
+                    Grid.Row="1"
+                    Margin="24,8,24,0"
+                    IsTabStop="False"
+                    ItemsSource="{x:Bind ViewModel.Session.Notifications}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Notification">
+                            <InfoBar
+                                Title="{x:Bind Title}"
+                                Margin="0,0,0,4"
+                                Closed="OnNotificationClosed"
+                                IsOpen="True"
+                                Message="{x:Bind Message}"
+                                Severity="{x:Bind local:Ui.Severity(Kind)}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <ContentPresenter x:Name="PageHost" Grid.Row="2" />
+            </Grid>
+        </NavigationView>
+    </Grid>
+</UserControl>

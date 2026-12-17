@@ -1,0 +1,134 @@
+<UserControl
+    x:Class="Wrsr.ModManager.Desktop.Views.SavesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Wrsr.ModManager.Desktop"
+    xmlns:vm="using:Wrsr.ModManager.ViewModels">
+
+    <Grid Padding="24,12,24,16" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel>
+            <TextBlock Style="{StaticResource PageTitleStyle}" Text="Saves" />
+            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="Each saved game records the Workshop mods it uses. Loading a save without them makes buildings and vehicles disappear, so check here first." />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="280" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+
+            <ListView
+                x:Name="SaveList"
+                AutomationProperties.Name="Saved games"
+                ItemsSource="{x:Bind ViewModel.Saves}"
+                SelectedItem="{x:Bind ViewModel.SelectedSave, Mode=OneWay}"
+                SelectionChanged="OnSaveSelected"
+                SelectionMode="Single">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SaveItemViewModel">
+                        <Grid
+                            Padding="0,8,0,8"
+                            AutomationProperties.Name="{x:Bind AccessibleName}"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                FontSize="16"
+                                Glyph="{x:Bind local:Ui.CheckGlyph(IsReady)}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind StatusText}" />
+                                <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind SavedText}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock
+                MaxWidth="320"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                HorizontalTextAlignment="Center"
+                Text="No saved games were found in this copy of the game."
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+
+            <!-- The mods of the selected save -->
+            <Border
+                Grid.Column="1"
+                Style="{StaticResource CardStyle}"
+                Visibility="{x:Bind local:Ui.VisibleIfNotNull(ViewModel.SelectedSave), Mode=OneWay}">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock
+                                Style="{StaticResource SubtitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SelectedSave.Name, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="{x:Bind ViewModel.SelectedSave.StatusText, Mode=OneWay}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Click="OnMakeReady"
+                            Content="Make this save ready"
+                            Style="{StaticResource AccentButtonStyle}"
+                            ToolTipService.ToolTip="Download the missing mods and enable the disabled ones"
+                            Visibility="{x:Bind ViewModel.SelectedSave.CanFix, Mode=OneWay}" />
+                    </Grid>
+
+                    <ListView
+                        Grid.Row="1"
+                        AutomationProperties.Name="Mods used by this save"
+                        ItemsSource="{x:Bind ViewModel.SelectedSave.Mods, Mode=OneWay}"
+                        SelectionMode="None">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SaveModViewModel">
+                                <Grid Padding="0,6,0,6" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon
+                                        VerticalAlignment="Center"
+                                        FontSize="14"
+                                        Glyph="{x:Bind local:Ui.CheckGlyph(IsReady)}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            MaxLines="1"
+                                            Style="{StaticResource SecondaryTextStyle}"
+                                            Text="{x:Bind Objects}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind Status}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
