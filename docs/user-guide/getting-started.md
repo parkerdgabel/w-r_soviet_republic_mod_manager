@@ -1,0 +1,100 @@
+# Getting started
+
+## What you need
+
+- **Workers & Resources: Soviet Republic** from Steam, GOG, Epic, or a plain copy in a folder.
+- For the desktop app: Windows 10 version 2004 (build 19041) or newer, or Windows 11, 64-bit.
+- For the command-line tool: Windows or Linux, 64-bit.
+- An internet connection to browse the Workshop and download mods. Everything else works offline.
+
+You do **not** need the Steam client or a Steam account, unless you want to manage a Steam copy of
+the game, or to download one of the few mods that refuse anonymous downloads
+([details](workshop.md#mods-that-need-a-steam-account)).
+
+## Install
+
+There is no installer.
+
+- **Desktop app:** unzip `WrsrModManager-win-x64` anywhere (not inside the game folder) and run
+  `WrsrModManager.exe`.
+- **Command line:** put the single `wrmm` file somewhere on your `PATH`. On Linux, make it
+  executable: `chmod +x wrmm`.
+
+To remove the manager, disable your mods (or apply an empty profile), delete the program folder,
+and delete the [data folder](#where-your-data-is-kept).
+
+## First run
+
+The manager needs to know which copy of the game to look after.
+
+**Desktop app.** The first screen lists every copy it found – through Steam's library folders,
+GOG's and Epic's records, and common install locations. Select one and choose **Use the selected
+copy**. If yours is not listed, choose **Choose a folder…** and pick the folder that contains
+`SOVIET64.exe` and `media_soviet`.
+
+**Command line.**
+
+```console
+$ wrmm game detect
+$ wrmm game use "D:\Games\Soviet Republic"      # if it was not found, or to pick another copy
+$ wrmm game show
+```
+
+You can switch to another copy at any time (**Settings → Game**, or `wrmm game use`). The choice
+is remembered; `--game <folder>` uses a different copy for one command only.
+
+Nothing in the game folder is changed by choosing it.
+
+## How enabling and disabling works
+
+The game has no list of enabled mods. At start-up it loads every mod folder it finds in two
+places:
+
+| Place | Who puts mods there |
+|---|---|
+| `<Steam library>/steamapps/workshop/content/784150/<id>/` | The Steam client, for mods you subscribed to |
+| `<game>/media_soviet/workshop_wip/<id>/` | You – or this manager |
+
+So a mod is *on* when its folder is in one of those places and *off* when it is not.
+
+The manager keeps the mods it downloads in its own **library** folder, outside the game. Enabling
+a mod creates a link to it in `workshop_wip`; disabling removes the link. The mod's files are never
+copied or deleted by switching, so it is instant, uses no extra disk space, and cannot damage the
+mod. (If links do not suit your setup, the manager can copy instead: see
+[Troubleshooting](troubleshooting.md#mods-do-not-appear-in-the-game).)
+
+**Changes take effect the next time the game starts.** Close the game before switching mods or
+profiles.
+
+## The four kinds of mods
+
+Where a mod came from decides what the manager may do with it. This is a mod's **Source**: a
+column in `wrmm list`, a filter and a line in the details pane in the app, and `origin:` in
+searches.
+
+| Source | What it is | What you can do |
+|---|---|---|
+| **Managed** | Downloaded or imported by the manager; lives in the library | Enable, disable, update, remove, put in profiles |
+| **Steam** | Subscribed in the Steam client | View it, open its page. Steam downloads, updates and always loads it; unsubscribe in Steam to turn it off. **Copy into library** (`wrmm convert`) makes a managed copy |
+| **Manual** | A folder someone copied into `workshop_wip` by hand | Left untouched until you **Adopt** it (`wrmm adopt`), which moves it into the library and makes it managed |
+| **Pack** | Loose files that replace parts of `media_soviet` (textures, music) | Install and remove, with automatic backup of replaced files |
+
+## Where your data is kept
+
+| | Windows | Linux |
+|---|---|---|
+| Data folder | `%LOCALAPPDATA%\WrsrModManager` | `~/.local/share/wrsr-mod-manager` (or `$XDG_DATA_HOME/wrsr-mod-manager`) |
+
+Inside it: `settings.json`, `profiles/`, `library/` (your managed mods, unless you moved the
+library), `cache/` (what is known about Workshop items, for offline search), `packs/` (backups of
+files replaced by loose-file packs) and `steamcmd/`.
+
+Set the environment variable `WRMM_HOME` to use a different data folder – useful for keeping
+separate setups, and for trying things out safely. The desktop app and `wrmm` share the same data,
+so you can mix them freely.
+
+## Next
+
+- [Find and install mods](workshop.md)
+- [Manage what you have](library.md)
+- [Search like a pro](search.md)
