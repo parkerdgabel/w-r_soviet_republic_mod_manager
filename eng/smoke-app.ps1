@@ -43,6 +43,10 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr window);
 '@
 
+# The app's own pages are compiled into a .pri file next to the exe; list them, because a build
+# that leaves it out starts and dies without a word.
+Write-Host ("Resource files next to the app: " + ((Get-ChildItem -Path (Split-Path $exe) -Filter *.pri | ForEach-Object { $_.Name }) -join ', '))
+
 $script:failures = New-Object System.Collections.Generic.List[string]
 $script:started = Get-Date
 
@@ -87,6 +91,8 @@ function Start-App([string]$dataFolder) {
             $screen = [System.Windows.Forms.SystemInformation]::WorkingArea
             [void][Smoke.Native]::MoveWindow($process.MainWindowHandle, $screen.X, $screen.Y, $screen.Width, $screen.Height, $true)
             [void][Smoke.Native]::SetForegroundWindow($process.MainWindowHandle)
+            # Park the pointer in a corner so that no tooltip covers the screenshots.
+            [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point (($screen.Right - 2), ($screen.Bottom - 2))
             return $process
         }
         Start-Sleep -Milliseconds 500
@@ -109,9 +115,9 @@ function Show-EventLog([datetime]$since) {
         $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $since } -ErrorAction Stop |
             Where-Object { $_.ProviderName -in @('.NET Runtime', 'Application Error', 'Windows Error Reporting') -and $_.Message -match 'WrsrModManager' } |
             Select-Object -First 4
-        foreach ($event in $events) {
-            Write-Host "----- event log: $($event.ProviderName) $($event.Id) -----"
-            $message = $event.Message
+        foreach ($entry in $events) {
+            Write-Host "----- event log: $($entry.ProviderName) $($entry.Id) -----"
+            $message = $entry.Message
             if ($message.Length -gt 6000) { $message = $message.Substring(0, 6000) + ' ...' }
             Write-Host $message
         }
@@ -271,6 +277,7 @@ finally {
 # ---------------------------------------------------------------- result
 
 Remove-Item -Recurse -Force $data1, $data2, $game -ErrorAction SilentlyContinue
+Remove-Item Env:WRMM_HOME -ErrorAction SilentlyContinue
 
 if ($script:failures.Count -gt 0) {
     Write-Host ''

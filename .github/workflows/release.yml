@@ -1,0 +1,254 @@
+name: Release
+
+# Builds, tests and packages every release file, each on a runner of its own kind (no
+# cross-compiling blind): Windows x64 and arm64, Linux x64 and arm64.
+#
+#   - Pushing a tag vX.Y.Z, or running this workflow by hand with a version, additionally
+#     creates a DRAFT GitHub Release holding the files. Nothing is public until a person
+#     presses Publish on that draft.
+#   - A pull request that touches packaging runs everything as a rehearsal and publishes nothing.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, for example 0.1.0. Creates the draft release v0.1.0 from the selected branch.'
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'eng/**'
+      - 'packaging/**'
+      - 'THIRD-PARTY-NOTICES.md'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'global.json'
+      - 'src/**/*.csproj'
+      - 'src/**/*.fsproj'
+      - 'src/Wrsr.ModManager.App/app.manifest'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  plan:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+    steps:
+      - id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          case "$EVENT" in
+            push) version="${REF_NAME#v}"; publish=true ;;
+            workflow_dispatch) version="${INPUT_VERSION#v}"; publish=true ;;
+            *) version="0.0.$RUN_NUMBER"; publish=false ;;   # rehearsal: a version that is clearly not a release
+          esac
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::'$version' is not a version like 1.2.3 or 1.2.3-rc.1."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Version $version, publish: $publish"
+
+  windows:
+    name: Windows (${{ matrix.runtime }})
+    needs: plan
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            runtime: win-x64
+          - os: windows-11-arm
+            runtime: win-arm64
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        shell: pwsh
+        run: dotnet build WrsrModManager.Portable.slnf --configuration Release "-p:Version=$env:VERSION"
+      - name: Test
+        shell: bash
+        run: eng/test.sh Release
+      - name: Package
+        shell: pwsh
+        run: ./eng/package.ps1 -Version $env:VERSION -Runtime $env:RUNTIME
+      - name: Test the zip
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive "artifacts/release/WrsrModManager-$env:VERSION-$env:RUNTIME.zip" artifacts/unzipped
+          $reported = (& artifacts/unzipped/wrmm.exe --version | Out-String).Trim()
+          if (-not ($reported -eq $env:VERSION -or $reported.StartsWith("$env:VERSION+"))) { throw "wrmm reports '$reported', expected $env:VERSION." }
+          $product = (Get-Item artifacts/unzipped/WrsrModManager.exe).VersionInfo.ProductVersion
+          if (-not ($product -eq $env:VERSION -or $product.StartsWith("$env:VERSION+"))) { throw "The app reports '$product', expected $env:VERSION." }
+          Write-Host "wrmm $reported, app $product"
+          ./eng/smoke-app.ps1 -AppDir artifacts/unzipped -Wrmm artifacts/unzipped/wrmm.exe -Output artifacts/smoke/zip
+      - name: Test the installer
+        shell: powershell
+        run: ./eng/test-installer.ps1 -Installer "artifacts/release/WrsrModManager-$env:VERSION-$env:RUNTIME-setup.exe" -Version $env:VERSION -Output artifacts/smoke/installer
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-${{ matrix.runtime }}
+          path: artifacts/smoke
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.runtime }}
+          path: artifacts/release
+          if-no-files-found: error
+
+  linux:
+    name: Linux (${{ matrix.runtime }})
+    needs: plan
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            runtime: linux-x64
+          - os: ubuntu-24.04-arm
+            runtime: linux-arm64
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build WrsrModManager.Portable.slnf --configuration Release "-p:Version=$VERSION"
+      - name: Test
+        run: eng/test.sh Release
+      - name: Package
+        run: eng/package.sh "$VERSION" "$RUNTIME"
+      - name: Test the archive
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          tar -C "$work" -xzf "artifacts/release/wrmm-$VERSION-$RUNTIME.tar.gz"
+          wrmm="$work/wrmm-$VERSION-$RUNTIME/wrmm"
+          test -x "$wrmm"
+          test -f "$work/wrmm-$VERSION-$RUNTIME/LICENSE"
+          export WRMM_HOME="$work/data"
+          reported="$("$wrmm" --version)"
+          case "$reported" in
+            "$VERSION" | "$VERSION+"*) echo "wrmm $reported" ;;
+            *) echo "::error::wrmm reports '$reported', expected $VERSION."; exit 1 ;;
+          esac
+          "$wrmm" config path
+          "$wrmm" config list --no-color
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.runtime }}
+          path: artifacts/release
+          if-no-files-found: error
+
+  # Puts the files of all four builds together, adds the winget manifests and the checksums.
+  bundle:
+    name: Bundle
+    needs: [plan, windows, linux]
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: artifacts/release
+          merge-multiple: true
+      - name: winget manifests
+        shell: pwsh
+        run: |
+          ./eng/winget.ps1 -Version $env:VERSION -Assets artifacts/release -Output artifacts/winget -Validate
+          Compress-Archive -Path artifacts/winget/manifests -DestinationPath "artifacts/release/winget-manifests-$env:VERSION.zip"
+      - name: Checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd artifacts/release
+          expected=9
+          count="$(ls -1 | wc -l)"
+          ls -l
+          if [ "$count" -ne "$expected" ]; then
+            echo "::error::Expected $expected release files, found $count."
+            exit 1
+          fi
+          sha256sum -- * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          sha256sum -c SHA256SUMS.txt
+      - name: Release notes
+        shell: bash
+        run: sed "s/{{Version}}/$VERSION/g" packaging/release-notes.md > artifacts/release-notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: |
+            artifacts/release
+            artifacts/release-notes.md
+          if-no-files-found: error
+
+  # Only for a tag or a manual run. Creates a draft: a person reviews it and presses Publish.
+  publish:
+    name: Draft release
+    needs: [plan, bundle]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: bundle
+      - name: Create the draft release
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "::error::A release $tag already exists. Delete that draft, or release a new version."
+            exit 1
+          fi
+          flags=()
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$tag" bundle/release/* \
+            --draft \
+            --target "$GITHUB_SHA" \
+            --title "WRSR Mod Manager $VERSION" \
+            --notes-file bundle/release-notes.md \
+            --generate-notes \
+            "${flags[@]}"
+          echo "Draft release $tag created. Review it on the Releases page and press Publish."
