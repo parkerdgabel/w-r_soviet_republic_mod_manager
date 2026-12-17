@@ -44,6 +44,7 @@ Add-Type -Namespace Smoke -Name Native -MemberDefinition @'
 '@
 
 $script:failures = New-Object System.Collections.Generic.List[string]
+$script:started = Get-Date
 
 function Write-Step([string]$text) { Write-Host "== $text" }
 
@@ -76,6 +77,7 @@ function Save-Screenshot([string]$name) {
 
 function Start-App([string]$dataFolder) {
     $env:WRMM_HOME = $dataFolder
+    $script:started = Get-Date
     $process = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
     $deadline = (Get-Date).AddSeconds($StartupSeconds)
     while ((Get-Date) -lt $deadline) {
@@ -92,18 +94,43 @@ function Start-App([string]$dataFolder) {
     return $process
 }
 
+function Show-CrashLog([string]$dataFolder) {
+    $crashLog = Join-Path $dataFolder 'crash.log'
+    if (-not (Test-Path $crashLog)) { return $false }
+    Write-Host '----- crash.log -----'
+    Get-Content $crashLog | Write-Host
+    Write-Host '---------------------'
+    return $true
+}
+
+function Show-EventLog([datetime]$since) {
+    # What Windows and .NET recorded about a process that died.
+    try {
+        $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = $since } -ErrorAction Stop |
+            Where-Object { $_.ProviderName -in @('.NET Runtime', 'Application Error', 'Windows Error Reporting') -and $_.Message -match 'WrsrModManager' } |
+            Select-Object -First 4
+        foreach ($event in $events) {
+            Write-Host "----- event log: $($event.ProviderName) $($event.Id) -----"
+            $message = $event.Message
+            if ($message.Length -gt 6000) { $message = $message.Substring(0, 6000) + ' ...' }
+            Write-Host $message
+        }
+    }
+    catch {
+        Write-Host "  (no event log entries: $($_.Exception.Message))"
+    }
+}
+
 function Test-Alive($process, [string]$dataFolder, [string]$step) {
     $process.Refresh()
     if ($process.HasExited) {
-        Fail "$step`: the app exited with code $($process.ExitCode)."
+        Fail ("$step`: the app exited with code {0} (0x{0:X8})." -f $process.ExitCode)
+        [void](Show-CrashLog $dataFolder)
+        Show-EventLog $script:started
         return $false
     }
-    $crashLog = Join-Path $dataFolder 'crash.log'
-    if (Test-Path $crashLog) {
+    if (Show-CrashLog $dataFolder) {
         Fail "$step`: the app reported an unexpected error (crash.log)."
-        Write-Host '----- crash.log -----'
-        Get-Content $crashLog | Write-Host
-        Write-Host '---------------------'
         return $false
     }
     if ($process.MainWindowHandle -eq [IntPtr]::Zero) {

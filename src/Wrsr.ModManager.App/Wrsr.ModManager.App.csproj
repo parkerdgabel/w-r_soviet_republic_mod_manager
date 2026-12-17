@@ -17,6 +17,12 @@
     <!-- Unpackaged and self-contained: unzip and run, no installer, no separate runtime. -->
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
+    <!--
+      Needed even though the app is unpackaged: these targets are what compile the app's XAML
+      resources into WrsrModManager.pri and put it next to the exe. Without that file the app
+      cannot load its own pages and exits at start-up.
+    -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>

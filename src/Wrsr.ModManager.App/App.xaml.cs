@@ -21,25 +21,50 @@ public partial class App : Application
     /// <inheritdoc />
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
-        _window.Activate();
+        try
+        {
+            _window = new MainWindow();
+            _window.Activate();
+        }
+        catch (Exception ex)
+        {
+            // Without a window nothing can be shown, so at least leave the reason where a bug
+            // report can pick it up, then let the failure take its course.
+            WriteCrashLog(ex);
+            throw;
+        }
     }
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
         // Keep the window alive and tell the user where the details are: losing a half-finished
         // download to an unexpected error in a view is worse than showing a message.
+        WriteCrashLog(e.Exception, e.Message);
+
+        // Before the window exists there is nowhere to show a message and nothing to keep alive.
+        if (_window is null)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _window.ReportUnexpectedError(e.Exception);
+    }
+
+    private static void WriteCrashLog(Exception exception, string? message = null)
+    {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(CrashLogPath)!);
-            File.AppendAllText(CrashLogPath, $"{DateTimeOffset.Now:u} {e.Exception}{Environment.NewLine}{Environment.NewLine}");
+
+            // XAML errors carry their useful text (which resource, which line) in the event's
+            // message, not in the exception, so both are written.
+            var note = string.IsNullOrWhiteSpace(message) || message == exception.Message ? "" : message + Environment.NewLine;
+            File.AppendAllText(CrashLogPath, $"{DateTimeOffset.Now:u} {note}{exception}{Environment.NewLine}{Environment.NewLine}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // Nothing more can be done about a log that cannot be written.
         }
-
-        e.Handled = true;
-        _window?.ReportUnexpectedError(e.Exception);
     }
 }
