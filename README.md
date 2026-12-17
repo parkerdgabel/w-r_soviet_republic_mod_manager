@@ -1,0 +1,1 @@
+# w-r_soviet_republic_mod_manager
