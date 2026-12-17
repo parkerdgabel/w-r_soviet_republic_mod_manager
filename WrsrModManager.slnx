@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Wrsr.ModManager.Core/Wrsr.ModManager.Core.fsproj" />
+    <Project Path="src/Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj" />
+    <Project Path="src/Wrsr.ModManager.ViewModels/Wrsr.ModManager.ViewModels.csproj" />
+    <Project Path="src/Wrsr.ModManager.Cli/Wrsr.ModManager.Cli.csproj" />
+    <Project Path="src/Wrsr.ModManager.App/Wrsr.ModManager.App.csproj">
+      <Platform Solution="*|Any CPU" Project="x64" />
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wrsr.ModManager.TestSupport/Wrsr.ModManager.TestSupport.csproj" />
+    <Project Path="tests/Wrsr.ModManager.Core.Tests/Wrsr.ModManager.Core.Tests.fsproj" />
+    <Project Path="tests/Wrsr.ModManager.Services.Tests/Wrsr.ModManager.Services.Tests.csproj" />
+    <Project Path="tests/Wrsr.ModManager.ViewModels.Tests/Wrsr.ModManager.ViewModels.Tests.csproj" />
+    <Project Path="tests/Wrsr.ModManager.Cli.Tests/Wrsr.ModManager.Cli.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

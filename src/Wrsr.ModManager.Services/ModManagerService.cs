@@ -125,8 +125,11 @@ public sealed class ModManagerService
     /// Selects the game copy in <paramref name="path"/> and remembers it. The platform is taken from
     /// <paramref name="platform"/>, or else from detection, or else assumed to be standalone.
     /// </summary>
+    /// <param name="path">The game folder, or any path inside it.</param>
+    /// <param name="platform">The store the copy came from; null to detect it.</param>
+    /// <param name="remember">Save the choice in the settings. False selects the copy for this run only.</param>
     /// <exception cref="ModManagerException">The folder does not contain the game.</exception>
-    public GameInstall UseGame(string path, StorePlatform? platform = null)
+    public GameInstall UseGame(string path, StorePlatform? platform = null, bool remember = true)
     {
         if (string.IsNullOrWhiteSpace(path))
         {
@@ -134,21 +137,21 @@ public sealed class ModManagerService
         }
 
         var full = Path.GetFullPath(path);
-        var detected = DetectGames().FirstOrDefault(g => SamePath(g.RootPath, full));
-        var game = platform is null && detected is not null
-            ? detected
-            : _locator.FromPath(full, platform ?? StorePlatform.Standalone);
+        var candidate = _locator.FromPath(full, platform ?? StorePlatform.Standalone)
+            ?? throw new ModManagerException($"'{full}' does not look like a copy of the game: it has no {GameIds.MediaFolderName} folder.");
 
-        if (game is null)
-        {
-            throw new ModManagerException(
-                $"'{full}' does not look like a copy of the game: it must contain {GameIds.ExecutableName} or a {GameIds.MediaFolderName} folder.");
-        }
+        // A folder a store knows about keeps that store's identity unless the caller insists otherwise.
+        var detected = platform is null ? DetectGames().FirstOrDefault(g => SamePath(g.RootPath, candidate.RootPath)) : null;
+        var game = detected ?? candidate;
 
         _game = game;
-        Settings.GamePath = game.RootPath;
-        Settings.Platform = game.Platform;
-        SaveSettings();
+        if (remember)
+        {
+            Settings.GamePath = game.RootPath;
+            Settings.Platform = game.Platform;
+            SaveSettings();
+        }
+
         Refresh();
         return game;
     }
@@ -244,6 +247,10 @@ public sealed class ModManagerService
             .Select(m => byId.TryGetValue(m.Id, out var w)
                 ? SearchDocModule.OfBoth(m, w, outdated.Contains(m.Id), gaps.Contains(m.Id))
                 : SearchDocModule.OfInstalled(m))
+            // "Updated" means the version of the mod, not the moment its files were copied here.
+            .Select(d => d.Origin != ModOrigin.LoosePack && snapshot.InstalledVersions.TryGetValue(d.Id, out var version)
+                ? SearchDocModule.WithUpdated(d, version)
+                : d)
             .ToList();
 
         var issues = Analysis.Run(new AnalysisInput(game.RootPath, modArray, workshop, snapshot.InstalledVersions, saves.ToArray()));

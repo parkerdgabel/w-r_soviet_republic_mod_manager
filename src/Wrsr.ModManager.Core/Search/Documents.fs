@@ -124,6 +124,11 @@ module SearchDoc =
             RequiredDlc = w.RequiredDlc
             Preview = (if local.Preview = "" then w.PreviewUrl else local.Preview) }
 
+    /// The same document with a different update time. Used to show the Workshop version of an
+    /// installed mod instead of the time its files were written to disk.
+    [<CompiledName("WithUpdated")>]
+    let withUpdated (doc: SearchDoc) (updatedUtc: DateTimeOffset) : SearchDoc = { doc with UpdatedUtc = updatedUtc }
+
     /// The slug used for an origin in queries (<c>origin:managed</c>).
     [<CompiledName("OriginSlug")>]
     let originSlug (origin: ModOrigin) : string =

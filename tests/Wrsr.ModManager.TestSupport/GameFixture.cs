@@ -169,6 +169,9 @@ public sealed class GameFixture : IDisposable
         return new ModManagerService(Paths, Locator, steamCmd, http);
     }
 
+    /// <summary>True when the folder is a link (symbolic link or junction) rather than real files.</summary>
+    public static bool IsLink(string path) => new DirectoryInfo(path).LinkTarget is not null;
+
     public static void Write(string path, string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

@@ -154,12 +154,20 @@ public sealed partial class SteamCmdClient
         start.ArgumentList.Add("+quit");
 
         var lines = new List<string>();
+        int exitCode;
         try
         {
-            await _runner(
+            exitCode = await _runner(
                 start,
-                line =>
+                raw =>
                 {
+                    // SteamCMD colours its output; the escape codes are noise in a log.
+                    var line = AnsiEscape().Replace(raw, "").TrimEnd();
+                    if (line.Length == 0)
+                    {
+                        return;
+                    }
+
                     lock (lines)
                     {
                         lines.Add(line);
@@ -174,8 +182,25 @@ public sealed partial class SteamCmdClient
             throw new WorkshopException($"SteamCMD could not be started: {ex.Message}", ex);
         }
 
-        return ParseOutput(lines, ids, ContentFolder);
+        var results = ParseOutput(lines, ids, ContentFolder);
+        if (results.All(r => !r.Success) && LooksLikeMissingRuntime(exitCode, lines))
+        {
+            throw new WorkshopException(
+                "SteamCMD could not start. It is a 32-bit program and needs the 32-bit runtime libraries: install "
+                + "lib32gcc-s1 (Debian, Ubuntu), glibc.i686 and libstdc++.i686 (Fedora) or lib32-gcc-libs (Arch), then try again.");
+        }
+
+        return results;
     }
+
+    /// <summary>True when the launcher script could not execute the 32-bit SteamCMD binary.</summary>
+    internal static bool LooksLikeMissingRuntime(int exitCode, IEnumerable<string> lines) =>
+        !OperatingSystem.IsWindows()
+        && (exitCode is 126 or 127
+            || lines.Any(l => l.Contains("linux32/steamcmd", StringComparison.Ordinal)
+                              && (l.Contains("required file not found", StringComparison.OrdinalIgnoreCase)
+                                  || l.Contains("No such file or directory", StringComparison.OrdinalIgnoreCase)
+                                  || l.Contains("cannot execute", StringComparison.OrdinalIgnoreCase))));
 
     /// <summary>
     /// The command that signs an account in interactively. Run it in a visible console window:
@@ -306,6 +331,9 @@ public sealed partial class SteamCmdClient
 
         return process.ExitCode;
     }
+
+    [GeneratedRegex(@"\x1B\[[0-9;]*[A-Za-z]")]
+    private static partial Regex AnsiEscape();
 
     [GeneratedRegex(@"Success\. Downloaded item (\d+)")]
     private static partial Regex SuccessLine();

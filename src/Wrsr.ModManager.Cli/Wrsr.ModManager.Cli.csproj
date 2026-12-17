@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>wrmm</AssemblyName>
+    <RootNamespace>Wrsr.ModManager.Cli</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Description>Command-line mod manager for Workers &amp; Resources: Soviet Republic.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Wrsr.ModManager.Cli.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Spectre.Console" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Wrsr.ModManager.Services/Wrsr.ModManager.Services.csproj" />
+  </ItemGroup>
+
+</Project>
